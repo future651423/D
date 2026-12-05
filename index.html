@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مستشفى د. فولت للبطاريات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE: playful but clinical, a children's-hospital night shift run by Dr. Volt
+   IDEA: a real hospital visit: reception file, exam room monitor, pharmacy, discharge stamp
+   PICTURE: illustrated room scenes with battery patients (copper/black AA, 9V, 18650) beside an ECG monitor
+   COLOUR and TYPE: Dr. Volt teal ground, copper accent, ink outlines; Cairo headings, Tajawal body
+   LAYOUT: top bar + hospital route stepper, then a ward: scene + clinical panel; stacks on phones */
+:root{color-scheme:light dark;--teal:#127f82;--teal2:#0b5559;--deep:#0a3336;--copper:#d4782a;--copper2:#f5b06a;--ink:#10292c;
+--bg:light-dark(#e7f1f0,#081f21);--card:light-dark(#ffffff,#0f2c2f);--soft:light-dark(#f1f7f6,#123538);--tx:light-dark(#10292c,#e4f1f0);--mut:light-dark(#4b6466,#9cb9b9);--line:light-dark(#cfe0de,#24494c);
+--good:#1d9a6c;--weak:#d99a12;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.cairo{font-family:Cairo,Tajawal,sans-serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(3vw,12px);background:var(--deep);color:#fff;box-shadow:0 2px 0 var(--copper)}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 240px}
+.brand img{width:40px;height:49px;object-fit:contain;filter:drop-shadow(0 2px 2px #0006)}
+.brand h1{font-size:18px;font-weight:900}.brand small{display:block;font-size:12px;opacity:.75;font-family:Tajawal}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{background:#ffffff14;border:1px solid #ffffff26;border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.chip b{font-family:Cairo;font-size:15px;color:var(--copper2)}
+.ib{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;font-size:14px}
+.ib:hover{background:#ffffff22}
+.route{display:flex;gap:4px;overflow-x:auto;padding:10px max(3vw,12px);background:var(--teal);color:#e6fbfa;scrollbar-width:none}
+.route span{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;opacity:.6}
+.route span i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffffff26;font-size:12px;font-family:Cairo}
+.route span.on{opacity:1;background:#fff;color:var(--teal2)}.route span.on i{background:var(--copper);color:#fff}
+.route span.done{opacity:.95}.route span.done i{background:#fff;color:var(--teal2)}
+.route .sep{opacity:.5;padding:6px 0}
+main{max-width:1240px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;background:radial-gradient(circle at 25% 40%,#1a9a9c,var(--teal2) 70%);color:#fff;border-radius:24px;padding:clamp(20px,4vw,44px);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:repeating-linear-gradient(90deg,#ffffff0d 0 60px,#ffffff05 60px 120px);border-top:3px solid #ffffff1f}
+.hero>*{position:relative}
+.hero h2{font-size:clamp(30px,5vw,50px);font-weight:900;text-wrap:balance}
+.hero h2 em{font-style:normal;color:var(--copper2)}
+.hero p{font-size:17px;max-width:52ch;opacity:.92}
+.doc{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.doc img{width:min(260px,60%);filter:drop-shadow(0 14px 12px #0005);animation:bob 3s ease-in-out infinite}
+.bubble{background:#fff;color:var(--ink);border-radius:18px 18px 4px 18px;padding:12px 16px;font-weight:700;max-width:220px;align-self:flex-start;margin-top:10px;box-shadow:0 6px 0 #0002}
+.field{display:flex;flex-direction:column;gap:6px;margin:18px 0 14px;max-width:360px}
+.field label{font-size:14px;opacity:.9}
+.field input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid #ffffff55;background:#ffffff1a;color:#fff}
+.field input::placeholder{color:#ffffffa0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:0;font-family:Cairo;font-weight:800;font-size:16px;background:linear-gradient(180deg,var(--copper2),var(--copper));color:#2a1405;box-shadow:0 4px 0 #8a4512;transition:transform .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8a4512}
+.btn.alt{background:#fff;color:var(--teal2);box-shadow:0 4px 0 #0003}
+.btn.ghost{background:var(--soft);color:var(--tx);box-shadow:0 3px 0 var(--line)}
+.depts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.dept{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.dept h3{font-size:16px;margin:6px 0 4px;color:var(--teal)}.dept p{margin:0;font-size:14px;color:var(--mut)}
+.dept .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--copper);color:#fff;font-family:Cairo;font-weight:800}
+/* ward */
+.ward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+.room{position:relative;min-height:460px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#d7ecea 0 64%,#b9d4d1 64% 66%,#9fbcb8 66%);border:3px solid var(--ink)}
+.room.r2{background:linear-gradient(180deg,#dfe9f2 0 64%,#b5c6d6 64% 66%,#97acbf 66%)}
+.room.r3{background:linear-gradient(180deg,#f2e3d5 0 64%,#d9c1a9 64% 66%,#c4a88d 66%)}
+.room.r4{background:linear-gradient(180deg,#e9e0f0 0 64%,#cdbfdc 64% 66%,#b3a4c6 66%)}
+.sign{position:absolute;top:14px;right:50%;transform:translateX(50%);background:var(--deep);color:#fff;border:3px solid var(--ink);border-radius:10px;padding:4px 16px;font-family:Cairo;font-weight:800;white-space:nowrap;font-size:15px}
+.sign:before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-end:8px;border-radius:5px;background:var(--copper);font-size:16px;line-height:1}
+.win{position:absolute;top:66px;left:5%;width:min(15%,90px);aspect-ratio:3/4;border:5px solid #fff;border-radius:8px;background:linear-gradient(#123d6b,#2a6a8c);box-shadow:inset 0 0 0 3px var(--ink)}
+.win:after{content:"";position:absolute;left:30%;top:18%;width:14px;height:14px;border-radius:50%;background:#f9e7b0;box-shadow:-18px 20px 0 -5px #fff8,22px 36px 0 -6px #fff8}
+.clock{position:absolute;top:70px;right:8%;width:52px;height:52px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.clock:before,.clock:after{content:"";position:absolute;left:50%;top:50%;width:3px;height:16px;background:var(--ink);transform-origin:50% 0;transform:translateX(-50%) rotate(180deg);border-radius:2px}
+.clock:after{height:12px;transform:translateX(-50%) rotate(300deg)}
+.bed{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:78%;height:34px;background:#fff;border:3px solid var(--ink);border-radius:10px}
+.bed:before,.bed:after{content:"";position:absolute;bottom:-28px;width:8px;height:28px;background:var(--ink);left:8%}.bed:after{left:auto;right:8%}
+.pts{position:absolute;inset:auto 0 17% 0;display:flex;justify-content:center;align-items:flex-end;gap:2%}
+.pt{width:min(36%,150px)}.enter .pt{animation:walk .8s cubic-bezier(.3,1.4,.5,1) both}
+.pt svg{display:block;width:100%;height:auto;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 6px #0003)}
+.pt.two{width:min(32%,132px)}.enter .pt.two:nth-child(3){animation-delay:.2s}
+.pt.two:nth-child(3) svg{animation-delay:.6s}
+.heart{width:44px;align-self:center;margin-bottom:60px;animation:beat 1.1s ease-in-out infinite}
+.tag{position:absolute;bottom:14px;right:14px;left:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
+.tag span{background:#fffd;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:700;white-space:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.6vw,26px);display:flex;flex-direction:column;gap:14px}.enter .panel{animation:fade .35s ease both}
+.panel h2{font-size:clamp(22px,3vw,30px);font-weight:900;color:var(--teal)}
+:root[data-theme=dark] .panel h2{color:#5fd0cf}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .panel h2{color:#5fd0cf}}
+.lead{margin:0;color:var(--mut)}
+.file{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}
+.file header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--teal);color:#fff;padding:8px 14px;font-family:Cairo;font-weight:800}
+.file dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;padding:12px 14px}
+.file dt{color:var(--mut);font-size:14px}.file dd{margin:0;font-weight:700}
+.complaint{margin:0 14px 14px;padding:10px 14px;border-inline-start:4px solid var(--copper);background:var(--card);border-radius:8px}
+.mon{background:#041416;border:4px solid #263b3d;border-radius:18px;padding:12px;color:#8ff0c8;box-shadow:inset 0 0 30px #0a3a2c}
+.mon .hd{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#6fbfa5;flex-wrap:wrap}
+.mon .hd b{color:#ff8f8f}
+.fig{position:relative;height:110px;margin:8px 0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.reads{display:grid;gap:8px}
+.rd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid #1d3a36;padding-top:6px}
+.rd .ch{font-size:13px;color:#6fbfa5;white-space:nowrap}
+.rd .v{font-family:Cairo;font-weight:900;font-size:clamp(30px,6vw,44px);color:#b9ffe0;direction:ltr;white-space:nowrap;text-shadow:0 0 12px #3dffb066}
+.rd .v small{font-size:.45em;margin-inline-start:4px;color:#6fbfa5}
+.dots{display:flex;gap:6px;direction:ltr;align-items:center;font-size:12px;color:#6fbfa5}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #2c5a50}.dots i.on{background:#3dffb0;border-color:#3dffb0;box-shadow:0 0 8px #3dffb0}
+.q{font-family:Cairo;font-weight:800;font-size:18px;margin:0}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ch-b{min-height:64px;border-radius:14px;border:3px solid var(--ink);background:var(--card);font-family:Cairo;font-weight:800;font-size:16px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.ch-b small{font-family:Tajawal;font-weight:500;font-size:13px;color:var(--mut)}
+.ch-b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.ch-b.g{background:#dff5ec;color:#0e5e40}.ch-b.w{background:#fbefd2;color:#7a5306}.ch-b.b{background:#fbe0e0;color:#8f2323}
+.ch-b.g small,.ch-b.w small,.ch-b.b small{color:inherit;opacity:.8}
+.rx{display:grid;gap:10px}
+.rx .ch-b{flex-direction:row;justify-content:flex-start;text-align:start;gap:12px;padding:10px 14px}
+.rx .ch-b svg{flex:none;width:40px;height:40px}
+.rx .ch-b span{display:flex;flex-direction:column}
+.ch-b.pick{outline:4px solid var(--copper);outline-offset:2px}
+.ch-b[disabled]{cursor:default;opacity:.55}.ch-b.right{opacity:1;background:#c9f0dd;color:#0e5e40}.ch-b.pick{opacity:1}
+.fb{border-radius:16px;padding:14px 16px;border:2px solid;animation:pop .4s cubic-bezier(.3,1.5,.5,1) both}
+.fb.ok{background:#e3f7ee;border-color:var(--good);color:#0c4a33}.fb.no{background:#fde8e8;border-color:var(--bad);color:#6d1b1b}
+.fb h3{font-size:18px;margin-bottom:4px}.fb p{margin:4px 0 0}
+.pts-up{font-family:Cairo;font-weight:900;color:var(--copper)}
+.gauge{position:relative;height:16px;border-radius:999px;display:flex;overflow:hidden;border:2px solid var(--ink);margin:22px 0 22px;direction:ltr}
+.gauge i{display:block;height:100%}
+.gwrap{position:relative;direction:ltr}
+.mk{position:absolute;top:-6px;width:4px;height:44px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+.mk b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:var(--ink);color:#fff;border-radius:6px;padding:0 6px}
+.gl{position:absolute;top:34px;font-size:12px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}
+.vt{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:14px;color:#fff;white-space:nowrap}
+.vt.GOOD{background:var(--good)}.vt.WEAK{background:var(--weak)}.vt.BAD{background:var(--bad)}
+.slip{position:relative;background:var(--soft);border:2px dashed var(--line);border-radius:16px;padding:16px;overflow:hidden}
+.slip h3{font-size:18px;margin-bottom:8px}
+.slip p{margin:4px 0}
+.stamp{position:absolute;left:14px;top:14px;transform:rotate(-14deg);border:4px solid currentColor;border-radius:10px;padding:4px 12px;font-family:Cairo;font-weight:900;font-size:20px;opacity:.85;animation:stamp .45s cubic-bezier(.3,1.6,.5,1) both;background:var(--soft)}
+.stamp.GOOD,.stamp.ok{color:var(--good)}.stamp.WEAK{color:var(--weak)}.stamp.BAD,.stamp.no{color:var(--bad)}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.cert{max-width:720px;margin:10px auto;text-align:center;background:var(--card);border:6px double var(--copper);border-radius:22px;padding:clamp(20px,4vw,44px);position:relative}
+.cert img{width:110px}
+.cert h2{font-size:clamp(28px,5vw,44px);font-weight:900;color:var(--teal);margin:6px 0}
+.cert .rank{font-family:Cairo;font-size:clamp(22px,4vw,32px);font-weight:900;color:var(--copper)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--soft);border-radius:14px;padding:10px}.stats b{display:block;font-family:Cairo;font-size:28px;color:var(--teal)}
+.log{text-align:start;font-size:14px;margin:0 0 16px;padding:0;list-style:none;display:grid;gap:4px}
+.log li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+/* guide */
+.ov{position:fixed;inset:0;z-index:50;background:#041416b3;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex;animation:fade .2s both}
+.sheet{background:var(--card);color:var(--tx);border-radius:20px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:22px;border-top:8px solid var(--copper)}
+.sheet h2{font-size:24px;color:var(--teal);margin-bottom:8px}
+.sheet h3{font-size:17px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start}
+td.n{direction:ltr;text-align:right;white-space:nowrap}
+.sheet ul{margin:0;padding-inline-start:20px}
+.x{float:left;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:20px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes walk{from{transform:translateX(-120%) scale(.9);opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+@keyframes stamp{from{transform:rotate(-14deg) scale(2.2);opacity:0}}
+@keyframes beat{15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.shake{animation:shake .3s 2}
+@media(max-width:860px){.ward{grid-template-columns:minmax(0,1fr)}.room{min-height:320px}.depts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.top{position:static;gap:8px}.brand small{display:none}.chip{font-size:12px;padding:3px 9px}.ib{min-height:38px;font-size:13px}.hero{grid-template-columns:minmax(0,1fr)}.doc{order:-1}.doc img{width:150px}.choices{grid-template-columns:minmax(0,1fr)}.choices.two{grid-template-columns:minmax(0,1fr)}.ch-b{min-height:54px}.brand h1{font-size:16px}.win{display:none}.room{min-height:350px}.pt{width:min(34%,118px)}.pt.two{width:min(30%,104px)}.stats b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img data-dv alt="د. فولت"><div><h1>مستشفى د. فولت للبطاريات</h1><small>قسم الطوارئ · Team 4 · IE 202</small></div></div>
+  <div class="chips" id="chips"></div>
+  <button class="ib" data-act="guide">دليل الطبيب</button>
+  <button class="ib" data-act="snd" id="snd" aria-pressed="true">الصوت: يعمل</button>
+</header>
+<nav class="route" id="route" aria-label="مسار المريض"></nav>
+<main id="app"></main>
+<div class="ov" id="guide" role="dialog" aria-modal="true" aria-label="دليل الطبيب">
+  <div class="sheet">
+    <button class="x" data-act="close" aria-label="إغلاق">×</button>
+    <h2>دليل الطبيب المناوب</h2>
+    <p class="hint">من تقرير الفريق: الجهاز يقيس جهد الدائرة المفتوحة بحساس INA219، يأخذ متوسط 8 قراءات، ويعطي النتيجة خلال 3.3 ثانية تقريباً.</p>
+    <h3>عتبات التشخيص</h3>
+    <table><thead><tr><th>نوع البطارية</th><th>سليمة GOOD</th><th>ضعيفة WEAK</th><th>تالفة BAD</th></tr></thead>
+    <tbody><tr><td>AA قلوية 1.5 V</td><td class="n">≥ 1.40 V</td><td class="n">1.15 – 1.40 V</td><td class="n">&lt; 1.15 V</td></tr>
+    <tr><td>9 V</td><td class="n">≥ 8.80 V</td><td class="n">7.50 – 8.80 V</td><td class="n">&lt; 7.50 V</td></tr>
+    <tr><td>18650 ليثيوم 3.7 V</td><td class="n">≥ 3.90 V</td><td class="n">3.30 – 3.90 V</td><td class="n">&lt; 3.30 V</td></tr></tbody></table>
+    <h3>عيادة الاستشارات الزوجية (بطاريتان AA)</h3>
+    <ul><li>الزوجان متوافقان إذا كان فرق الجهد بينهما <b>0.08 V أو أقل</b> ولا يوجد أحد منهما تالف.</li>
+    <li>كل 1 V فرق يعادل تقريباً 6250 mAh طاقة مهدورة، فالزوجان غير المتوافقين يضيّعان طاقة كبيرة.</li></ul>
+    <h3>العلاج</h3>
+    <ul><li>AA سليمة: أجهزة عالية الاستهلاك. ضعيفة: أجهزة خفيفة مثل الساعة والريموت. تالفة: صندوق إعادة التدوير، لا النفايات العامة.</li>
+    <li>9V سليمة: كاشف الدخان. ضعيفة: دوائر بسيطة فقط وليست لكاشف الدخان. تالفة: إعادة التدوير.</li>
+    <li>18650 ضعيفة أو تالفة: إعادة الشحن. أقل من 2.5 V: قد تكون الخلية متضررة، تُعزل وتُسلَّم لإعادة التدوير.</li></ul>
+  </div>
+</div>
+<script>
+{
+const DV='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPUAAAEsCAMAAAAsKQUEAAABgFBMVEWTa1klpaiXmJYSWl2ph17fnmQIHSEHHyKyvsD/wHoYIB9rY1EQPkFsLjDzzrHuuZBpPkBdvsCNUB+Fzc4RfoJZqq2+wb55YDx1gX/Cf0DtkD8AAAALKCz3+voYFhMwKSXZ5ucAAAAVo6Y4NC4iHBjNdzFDOjUVDQzk6+smIRy4ZSXql036tnHP19dWVlNKQjfyqmTbgjcWNDfCbCmxxsnjiDsKIiYKJCfwo1qXp6mrtrd1h4kLKCstR0rDZW+tWRyLmJjWiEYLJiqwXSFld3nKysgJHiNSZ2o6U1bljUEUmJu8YGq3XmgGFhgjPkGdsrOkq6vgfC5aGxtccXQGFhdmRibo4dsKIya31dfh3NgDCAtNSUPaklFHXmFyVTRuxceMVyrHwrwqqq0DFRXDvbYKIyZBIyMIHiIOR0tNuLpjW0yNnqD5fIsTh4q1cjdtaWWUZDa54uLT3uAQaGv/gZAHGx1zREaU09UDHiJcUjp7kpSISlASd3o7QTVpfoCWUlkz9YfyAAAAgHRSTlP///////9QJ/////////////////////////8D/v////8p//////////////////////////9ykf/////P//////+t////ZP///////03///////8w//9T//9E//////////8T/zL/j/////////////////9n/////////////8MXgloAABxESURBVHja7Z2Jf9PGtoANhK20t729y1sixTZKjOIgBxTFvpatVDE2dsiCeQk4NCSkpGkhtEmAAilQ+NefNIs0kma02JJtgs/v9haKYvT5LHNm5pyZ1PiXKKkR9Yh6RD2iHlGHlv1O0Uc6+6eRer/GBUht/9RRF7kQUjxl1KGg+4ydOPU+F1I6p4ka+nRBL5fb7baKxfh1uVw+q5tSKYBHqnunhxqq+r+lhw9EUeRtMX4nPngoSVKj0fip3m9lp/rh1QWDzolNMv/0889X+uzZSVOXTB49iFo3nyqdMuqzoahrI+oR9Yh6RD2iHlGPqEfUfaLOZrMRcrOa8fhnSX1xv1Ms1Wq1qiVgXtEMoP6pCWddttRqpWJn/+Le0FPvF0tV1txZf/jQpHbOuWxsXWb8XLVW3N8bXur9YtV3yaDeVv9tADYkKOYv/41n2vqR7Pej1dL+cFJ3asFLJTJVwi2z1Dp7Q0dNY5YFQwCXEJLM/6uodoaL+mLNwYpeWZi9Mnb+BpDrqTDQO1NYDg8P8/n88e7O/VkhqcXjXqk7lj8Lfx7vkK/JzaZuXDfk8uWxv4KYheP5+ZuGTDkln98lyDtDQ12yEI8XU4Ib5q+x64D7+ljqwJSCIX8SMgtlJ38TMLuh50zJ7+bwx5X2hoJ6D0PPHi4uztKUeADUbYlh8P8BMmPJPJCbLOp8fm5uF390bW8IqPeQSwv5m4uHlqJlraVpVkT66/xlkhlR29BLBDSd2pRd9Om1IaAu4UB082YeYa7Vy4o5ICvlJo5rNnb31Pn8/Vixe6BGWzm7ZtyFupArkpgx5CUA/wi5hRs+1EthqfO7cW4MdU+NtnKOzfeD0AVFBNAIW7qrwf8ch64t7M5gqauWpqd24BwjIwIxsU3ozU1lG/xB6nIMusbYsWwMpXqzb5Bc5G1oMK1Ayt5UFKUFDP98HLrGvl0aIPUGHLHA24GBRZPwnApgA89WlLtr5p9diUPXt27dgiP3xuCoS3DIslVd5q2ZpImNlV0hAlpvujaobwkxKTvVi6ph8gy8upCxp8+ZjAiUbVIrIKKNxeHXBvX9mJSd6sGroaqhgZetlRK1qWlN1aKu2GG8d13/IMQzeqV6COD35+bwWL0mYV1X4ADzEVPflS0T713XPwBlVwdEDQ08D6jzMIAbZm1C6zgVfYeoYRg/H5OuobI7g6EGBj47B6jBMPrRpDawM2uYWlMQddNy7Bh0/UMulnjWHTWYduwS1O8yEFu1p1tlCUArH+1wRpt0RdT197GYeKonA5/DIRxQGzZetqmfI+oKpL5x/tHYWCqVunLl4GDHlP86NuTw0Ji6WJPNELqGJr4xCOpVEMHn8rauKxkJYJO6hgaurIOHBYG5jiIIszs7x4dTU25uKnUuDsdOde3W9xH1sfmbdSMrAfm3Zvs1kmbIejNZmL2/mz8MsHAYxUuDoC5BtyZieMvMQF8a2JaJ60jVisZFEYPdQqfq+vs4ptmpHoJZ3h6vZQWt72fgPob8DkPflbnIYpj8cR5ie3QdSzhLdZ2j5POQGuZmFUQtvVQqzWZFxdBKhetODHLzL5hz6xqGs2z/qTdgOoqpd6Ebb25KtljQlzTP5oDwlyHgF3Ig+W7e4r5FUm8MnBouH1U2DW4kii1gtJYLB6nU2NijR4/IofrR4uL/HB4eH+/MzrL5TXCnrkEQX+0/NRi4cnOYGo7Y8l0SFksZ4KTcK8N2Rjrzv2CsnjrM7zr3OggDye3eInQ9KOoLMB/F1MdwuVpTvdBw5QyvF7IzUpSnTB0aiqehy7MmOEHd6T91x6I2xi17l0e769E0dOqxyyFXkGCWkqeSC/d3IfVsDJPNVLdJCqDOOzY8vn7nhH4HvfVKFyvDVHJh9wecpgyQei7vfrPtMqFoWOzObXW592E4uvvjhe+HgXrHa4ha/Xn57t2yvo5HrNkbl7vdBZiay7vA7w8D9X1i2/Yvx/679ZvC9V73uUjw2WGg3sWWt3O4uLhDG3VSrh3NyNRgL9cCHwZdI2XPHk8tmpLy7OUWzl8PoA67lgI3sWd/GArqqeOdHbBQugi5/ySsUTh4dP369V51bWfh942hazio5/ALQuqZmcVUascsPzhIjd24fj2YOsq6GcpSho568RFk+Q+qw4lT11YePoTUjyJSL0VdGR5Rf7bUIwv/cqhnRn490vVI1yNdj6hHFv456nr+c6EGW5qY+qYD2kXtXEyhU8+HM/GBUwsOMTdx/pqlyBaQ2TCSE8LJIKkHKyPqPlHfHlF/YdQTk6ZMG5ImhYw7OUIcAcnxE+lpLJOWTDDl2sRAqSd9qS1aGJ5d7IHUdOxrpgwztUClFr4k6twXSX06dW1kX8KXRi2Y7ZeF3Bdm4VuAuvBl6ToNoQvCF6VrTJ37InWd61nXk58/tQluzK4heAjqiQlzBDRoP29dH7UbD0VRUlNbuWBdT6SvtBuSKDXOHkxPfL7Udck6EEY6G6TryWny8aPJic+SOr2l8qQ0DnypJ3POx1VhohfqveCDhJKgThck3inikcCmntx66Hpc2promrpjnktU2zcPKCru95E6vSXyHoHYNOpJyuPiVrfU+HwLeORD6aIBX/KerJMAdU7yQvNiQaBTTwu0x6V0d9Qd95k69BNm4qdOt3maNBi6nqY/3u6Keo9xBpW7QT926vQBT5eUQKOePGI8XuiGGpz10IQF2rLGXmeLn/pnBoaUE2i6bjAeb3RNLcEOQpWvw+4L2dsKFTu1U9ViQ1UlW9ke6skrzMcLkamLtSrEbZj/asCmUQW2Ce8lS026aeYjaNFtlaH2KNTT5Egt1UFrWKvN8mxf6n3s0xVeFACuBOEV81/7iVILD4hsA7Ulr7UqYHAqeFaGpwVi1FJlx+NiOhK1HciaZuv7ScH4iNYJJ0u8KHt+IG5qwsBRp6psaFrMQBN3U5MG3kaPq/jxwrUo1PY2lGZ8ZwqwIalZMP/d8nR2xk09ZlG8RKor21xe6rO2eaPHbZM/G4naTEvW9DoMZ06pe3oc46a23XodffPYx03H9li4zYhad1s4rtEcO4i6Dq1ZdVGXPd1+cVNbf6OEK+PR73UwdrmjmTVuKbZT4scbkamNH66fnKy5M1zwKheSpLYwcFcq1rVmhJVZD7VEWiGha9FwTmkyCnUJ/V16xZPhimvun4ib2vorW1bPPbSyk7Ixp2BTW4kUNBb9RI1I3aF5NJJtd56SlK4zVpuPGcP5tmw6HVvXkt0hpEJPrESkBi2z9Jwe2F21H9QNssdr29TkNv+A7deXPI83I/o1aAqv0KlVdzhLKoYrnnlPyy+Gq57Hm7wajbpGhE53OJNdDa1xU5/1oVa947XuQ61HGq9BmiKLdGzNlafETX3kcVQb46yX+oj5JdX5o2jUqzDrpkrTFc7ips7ho9083fMV/sBr4bOuzIw4fJsXoll4FhxNQ6c2p13VbIJzLpUYLdZV4iwJ9WGOUpfSIAa6ulq3H280Is65slVgIaHCWezUR3Ya2LITTSNH5nXa/Bq/5lkzyMPvCiU39WsR59clIieiZWerSa6boSHYmOOaGB9tA9+iraXgmalh4k3yS9IpE80AavO15AyVOuMK4vGvINVtX2rzCvZXQTxLXzdL4UzixMhP8BTbVHXUFSR48YIaauhKYGUYu2rhhFuzvdpIzOjr4YRn248r0nRU6iIKgtRFuMQt3NoEyGhkRD5irIdPbmF9EI+X+a3IK8M1x5zNG8MTjWYGEg5oYtNOxc+y9z6wS2Tw42sqfxR976OEhnlWllJNep/L+qvVpibLrUqG13129yZdj+si1alDZSmaxJp9OH4kkbqU9NFD4mIP4//G/Pc0j0TH4+JBN3uaYLzWmPbtODAqmRqk9BY551MPgvavBfLxttDd/jUIZx+9kazp3f2IgTpNrTcrnIXG9rB9FFyrMDm5pcPHJX0LFGl0QQ2U7ZpsSmUULGrZmHU9nZ6l1BYKQq5wVD862ApXlzI5kZ4tFLZyaVSY0s1OLnyvggr9RVSe162T+l03IyVeR5oLXYMEUHuoQUIXRJm7J4XtlkbOZ0qu66BOUfWsQUa/Wae2mh0EdZ9qCw2025TLjwBzNolKaRs9Xl07+YOpsz+6rsuCyO7rzuKgNoi/e59aWVlJvX+Ti0/Xk7+8eZ9KpT69z6VD7l9DwNfmuK0/VxXBXEpIjDr9fnkByzLm7lXXk9+sGJ+6bMjCwsr76YjUOppU16jQcVDnVhZIWcnFoOuJ6U+AeHnFlOWFlV9C1SoAwhKacKooeFOu84shI11ZWKZg99jj8x5CQ2qDeyUdqgbJRDQcW5ZQ9v2aCh0D9ZuFZSf1whuPrtm9XDDmuKknflledlCvLLwJTY3T8SYOZklU2b0PphYCe/Hc1LkFF/Xy+3BVdtnsKp5vaiiYJVJb6NX1rJtajkydXnHr+puQ1GCeXSaCWUIVlSmXX38Setb15MQbp18vpCbDVs/W0N5mmZKJxjnn+uSE9sZwhP0LReh+bQxcb5YXiBj+aTps9azbrROqnjWwv0thbS9/uk/NzQB2+v88kiahnVnKL+9X4Kcur3zKRagZxpNsc9UomyT1dDr33ftPnz69eZNj5eEyFdsJ7c5IzU99b6R76SiV0jU0Wjc8k+oEZh/TQbMPGNHSXmYu1h4f08BBYYoOnkqYOnimiUKawf2NIRYzF29nUwePWy3g1uMDpEZ5GdwE+bTwmyFGpMfQsVJjA5fALuZAqQns1G9/IPktJQPmWKk3cATXwT79EOgaZOELBi6QP/5YELjYe/dKeL2w5Xu0en/XUgzuld9MbuOflQQ6FsEyqYQiONvAB7Bu9mbZVPXymyT6NIt4p6vuF8EHs1qYM36fTHdqFcUyUB/CVvXpOlehiIuvdL8U5ZRR72FVg2x0ddDUfeq/tlTd9o9lp4p6Aza3IFW/Hjh1fyy8hgM4UvUXoWtQUSmFUvXp0fVFqxZHD1T16dF1jYN1erDLZtUXuvt7fIbszKuSZd/rPquE3VNvFOF+6VdfEat9aeYZZx6hrYc75SsojAPO4OZsccNbndG2SkYDVB2deqPKDYVUN1xrCXCuBTpbStm4qf2Panz1+4en5B0v0SU0dskF3bQqwatB0NGpS35v8uHq1at3MPbTO13IuS6oAXTLvqZ3tb/UX1815ZWl+KuR5QMXnbpjl9epXBj77pa6XqbKv8Cbn7Fe7Peo0L9bBv4Rf+ZzILpu/A/L8zpJXbShJQFvWSdCTa9H5p+BV7eNVL4TDfrO10SXiLP9Dgm4jhepFM6zajY0KNethoDukrpMrz2Hrw70BXtTn0ajht/Xugz/CoLTJXct6gtgRGm9BN9MK5xTx0z9FlopVFUlumu/QlW/wIC1TAhqOKA0QSATQffE62y/qW0DN7OkbSuqh3VqDsVi2O1Y4YOoV6ucXUMpggvvboeCjpM68wTEMhm9CLz2XA4d0aBngKwSjD+ywvtS10q4mBz85S3OKkPpK/WmpTFNtHsvn4aNaE+JllwNGq4vNYp6sL2loUWBjjOGP7acs0zWZZ+LEskqZAOjytOp7bvFNVRh3QZ28mtY6C6pt2nYT7DKCs5TA16FT0+ajp8EAY1CraI7K+WKSHa43w4NHZn6App8rGfY45bVLClqYZMVmJ5oovNsCZ2nUaMDG2R8EpwEG9xfh4eOSH3RLspdp49bHxwNJ/Dlg5MVlJ4orlYNWaJQ153MPLxmvLoaAToS9R7KwTWN5tt43CIPfkGHoDwN59RkLxY0k3XeQw18WtOxqSktq+o9PHQU6g40bq0MNbFOc+szX7vaYkMlK68oTUltFNBoqq7YZwhxhEuHvwA9FVHRsi6ioaXl7PB+gcatlvvEruBkxUpPPEdAcK2MW9nbdm+5VJGJqvcI0KGp0dlK65LVFuZ6S+zWiov6ZWCyQqQnni5Dw3JY1Ji5ejsbFTosdRFd7E3YrcvC/w7HLW/HIEpWzoRKTzzOobmVbdr0R5FXmrLd0hEVOhw1su460q7aorzmGZiObrOayM6FSk/cxwJ4qVU7nhLGHQ06FDWcw8qqoytsnTpas1+fFdE+sJpKdfRt0EcuF3M06DDUcJBuQb8TK/QsZdNC8JqqX7KC0pMMwzG2M6wB27DtH7tkDkMNl4KRalXNGr2c8g9rCJIletM3NVnxpifYdtbQGgktI20SQ3Q30MHUG2QfYIVzn1nmzFGekod1uc/aoiUr51it4k08/2DOPmpdMwdTw4Px4GtJBY5JDYLZk3esHmhGsvKKntzi59/xfvPr7qEDqWs25CWBY1KjFQV0YBdl+k1NVn7nnHMO1+F/Tf9Vhe6hg6iJNQRopbUaFQtmZs/Qip3sPaJGoiQrjPQExwHzRLRA6vEEqIu2ecOB5Nfsr1RqGMIfWy/MUp8jWWGlJ/BstMAVpO6h/antTTPoaNXXqO+VEcLf2sYZIllhpid1Dk+ug6jHE6AGkaxpvzKYw9Kp4erRph2I9MBkBaYn26yAvx60Hl4b7xral7pk2epzAP1jlkkNB66MPVmiDMHOZIWZnjRkONkaEHXHOjoLWC1q9PShfpIhAhfFtclkBe18sr4b5NSBex+xUwP71q23xd2tVGoRDFxPnOOOb7LCTE/WOXK/p+/URSvNalnmzaKGw/Uz98SBnaww0xP8o+JgqDcs+66Q3dsM6qsOaiufpJ6RyXH/ZKYn8Ey7QmZQ1CWcWirEwpQ/9d/t3wPnpJz4D0OVzEpPoFOvSTZ0f6k3HJV6xPyGSv0CJymWzmTOe2Rko1IgT7ZQfeYcA6K2Gih0IpKFp4ZjncO1pab7HMNgp+4z9QZu3QaVTK+DqDc91CjBanvORMeyzTPnHAOjLmKvrjjtOzselhqNu5KDSG41C2jJS1PpExRNckD3lbqGAjg4Yd/eTGFRey0c5yRo/Rj8Rq4okiQ1yi26iRewtw+KegOP1bprSheBGuUkdYtIU19KUNDK17bkHct1fnDURZw3aZ6zCUKNXCRHGdm3rEqWNInzo70J3aCocb+64p3HhspSHDbbgCPSu5c2tbLmDuQSMRkZELVl4B9RghJUoYEXkNzxSUApmAGpKRIh1qI2WnC2FhIGSN3BWkD96oHUaLGQNRaZimyS0FKZcxyq7lxvGxB1Cc0BG5Qli+D5tde1zT2puoPa/Do0tPpYFx2Bb2DUVbRvqEMDD1GDRKyl0HJMjkZdQaUVnFaWHVu5g6G23Jp2DIXfutk/KEVoeB9u22PhFWv7iHNORgZDfYE4hsJTYV7yWSN9RqlMwuehy45oto5PaLLX2Nv8YKmL6PhxidbjWfLZBXjCPg3UUC0xcplJOTz+Wdr2TkYGQ+04Kms8FDUKZ5us4+nBD1nYjRYRu6CVbzNO9KeuiSdCjXMUEMxCUj+m5aTovVsnqKQF5ygthxub+6SgwFtSLl26pHpFcW/nJkUNyqfqtLMJGNQwE39CV5euwzrPZllRFLUiuz4io78zoK2aC4/Imt4H6ipxklA2bPXsGWv3g35u+RoCkBlrCmXf7p5m4tTmkQwtlCVWQ1NDEz/DM7FbzmswaKUJ8hpVwHCfNPUGXunQolDDCQhb2Tx/TiZv8/BOVOQ2PaKJoBJG7QN1MzI1UvaTDAv6xdU7H849fVpYNw88rlOKy1T2F2a8SUXsE/Wa++I2X2qk7MesN4dj2xkRjFV17zTFOvr725mlmaUl45+ZGw/tMb/ZB10XypWKGWtrEXoBHvva+Fu0Z92gUpftcpaZKUPunV8C//qb9ceFPlBbPaCr4alhfnb16gufP/ynOUz7Un87dc+Qv/HikvGLqZl+UV9wNt3WNsJSY3U+ecG07ztPdT6A+oZJPS+iX9x70B9qTx9mtROWGtWS0rCR9f9L4oOoz5sqvgeop/pGTWs+7YSlzuCqk7d06DNW5u1LbYQyk3ppaX6qP9QIeq1eVhqK3qRg+1Fbrn312QsKNPZ4f2ocwQx5MNMXanRVOO6dwZWyZF+7LzX/AmNffWbNvzafuCzAl3pmifjP39Kpy7FSw0JCcpUazQNLrmIsJrWtbcO9H7/dfLH5GFv9mcc8H0rX9l0hxm/6QF2k1IpA7Iu0EjQ69jO7toosLrOhg/x6fmZmBiQrM0sMv34eK3WVRlRw/hVFjn2Do9OLnfKYD0t9bwrH8ClGDH8XcOhuJOoOR7sTBix8VR2LaqyL3rBzP/MwP3nLh6cOHK8rcVIzjLflMPFV9n1QxOKhi/tZhg9LjXMzIzM1Bu4lam627rnutwfqGv1uxopj8Npg1NG49f34CfTrM0ZUy3g+kE0NM9H5GwB6ip6HtzxXO/dAXaXfw1l22BM4BlKW+GDJvH1syNsXtK/RZ/bx4MbS/Pz8PeOf+Zm/8TRqeH9ZNllq1RnOavSawAjiT00TJ7Uic7SZf7zUbWfsKPnc1tk1dZt5KSRlfl3mONocOAG/tqlvM6oCe6JW/L1m29wDdDb5FOOiLtFjeMF5QeEqo9Y3hOhNkOtSqM3anZbk8zVxZZta43yP0+1mvPa4l8Q5vCgLL//qxrHrJ9zJNp0ahEy5uU6TpsY53Zrr1a0d1JCnTNuwsYMZqsepRIeGFwbTV5Dspim6aA1XjtKTWzsz0hKlvBNuzpH21K2JgyouTmJQ8/qazyaAJLrGrdfxUW+g79VTPkV+s1m6SYRxa5TL0qn5TPtdhSq6knFPuKrZ2CwcT7pkiwj3RJKqRibeTTxTK22eTe1jJRl3YlYaj4/ausJN0xXppaTW0W6FY2Mzm93gAmab0Ucuz+Ytc/+6jC4bG4+R2r65jjhLr+isV0AVtII0CGro1bVsjNT0C/tcBWeWspuDoF7nwpxBGZk6e9u5Hl71XvaUzRZR82i/qUUdnyowHiM1uszM5q7RTpzJojDeTRzviVqETl3NJkGdza7+WjOkdJtxJAe8BKtr7G6pEXS44+oi7QJkKeLd17curqz0k/odNbjGsuMTAho8VMJZU5+oRVxeXcomQO3hHqdTW5fS6mIfqMUMTljjgKZW4wQxO7GJo5iSoRZFXtI1LkZoVt9HUPe+dV0n2hZTMwlRm+moWtfI3CE56kCBod4e4rSmrrwU46Em8m9J1ZuaK3foHbpr6nGiu8uuhtter+jlclv1l6Z5NbeqtpHQT+/V9cq6o9WPeRFqP6kR9o+lfh0YXlqNDboHahz03HcvJ3NGunX8z/iAqS3sflCvxgndE7UnpCUpqzFCx0CNoam3FvyKpeQj1kPszzHrJYaFmpiPw1spSOFcLcwhBHyBng9C3LX4oHukRgumNOj4qOFHmetY48NCXWNBx0l9jet94T9O6gtM6FipJ7x1b4OkhjnKtaSpr530vt8RI3WVqep4qSfiNfHeqDfYqiapwyY8Ad9hT0UZ/aGe4MJeQ2Fz1wKoL3we1FHGWDyDO2FTrw4HdRZlUx7kiRPvVlHgh42/5pifN0wWPl7znzNEy6bs7JbxccM1XrPkdrSdxyzO9BhSHBZq3yucIm/M4K2kwAu5Bk3NvqXMPNox6gDrN28tZYeHOju+UapV3a9arZZedzMxBPP1EuXjaqXV8SGixstnTul64SMb78clTJ0NtT/W/49Lino85rfsB3QM1OMxv2UfoOOgpr7oEH1cUtTuNx26j0uK+vOSEfWIekQ9oh5Rj6hH1CPqEfXwyP8DjI997QkOSKgAAAAASUVORK5CYII=';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const T={AA:{g:1.40,w:1.15,lo:1.02,hi:1.62,m:.02,ch:'AA-1',lbl:'AA قلوية 1.5 V',d:3},'9V':{g:8.80,w:7.50,lo:6.6,hi:9.6,m:.1,ch:'9V',lbl:'9 V مربعة',d:2},'18650':{g:3.90,w:3.30,lo:2.3,hi:4.18,m:.05,ch:'Li-18650',lbl:'18650 ليثيوم 3.7 V',d:2}};
+const VN={GOOD:'سليمة',WEAK:'ضعيفة',BAD:'تالفة'};
+const verdict=(v,t)=>v>=T[t].g?'GOOD':v>=T[t].w?'WEAK':'BAD';
+const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=(v,t)=>v.toFixed(T[t]?T[t].d:3);
+let best=0;try{best=+localStorage.getItem('drvolt-best')||0}catch(e){}
+const S={view:'home',name:'',score:0,i:0,ok:0,tot:0,streak:0,cases:[],cur:null,snd:true,log:[]};
+
+/* ---------- patients ---------- */
+const NM={m:['سالم','فهد','بدر','ماجد','خالد','تركي','ناصر'],f:['نورة','سارة','هيا','ريم','لمى','جود','أمل']};
+const SUR=['الفولتي','آل أمبير','الشحّان','آل واط','القلوي'];
+const CPL={AA:['ريموت التلفزيون صار يعلّق وما يستجيب','الماوس اللاسلكي يفصل كل شوي','لعبة الأطفال صارت بطيئة وصوتها ضعيف','ساعة الحائط تأخرت عشر دقائق'],'9V':['كاشف الدخان يصفّر كل شوي في الليل','جهاز القياس ما يشتغل','الميكروفون اللاسلكي يقطّع'],'18650':['الكشاف ضوءه صار باهت','الباور بانك ما يشحن الجوال','المروحة المحمولة صارت بطيئة']};
+const COUPLES=['أمبير','واط','جول','شحنة','فولت','كولوم'];
+const CCPL=['متزوجين ويشتغلون مع بعض في ريموت المكيّف، بس الريموت صار يعلّق','ساكنين مع بعض في لعبة الأطفال وصارت تتوقف فجأة','يشتغلون في الماوس اللاسلكي والأهل يشتكون إن واحد منهم يشيل الحمل كله'];
+function genV(t){const c=T[t],k=pick(['GOOD','WEAK','WEAK','BAD','BAD','GOOD']);
+  const rng={GOOD:[c.g+c.m,c.hi],WEAK:[c.w+c.m,c.g-c.m],BAD:[c.lo,c.w-c.m]}[k];return +R(...rng).toFixed(c.d)}
+function genP(){const t=pick(['AA','AA','AA','9V','18650','18650']),g=pick(['m','f']);
+  return {kind:'p',t,g,name:pick(NM[g])+' '+pick(SUR),cmp:pick(CPL[t]),mo:Math.floor(R(2,30)),no:'DV-'+Math.floor(R(1000,9999)),v:genV(t)}}
+let CP=[];
+function genC(){if(!CP.length)CP=COUPLES.slice().sort(()=>Math.random()-.5);const s=pick(['match','gap','bad']),n=CP.pop();let a,b;
+  if(s==='match'){a=R(1.20,1.58);b=a+R(-.06,.06)}
+  else if(s==='gap'){a=R(1.30,1.60);b=a-R(.11,.32);if(b<1.17)b=1.17+R(0,.03)}
+  else{a=R(1.17,1.35);b=a-R(.03,.07);if(b>=1.13)b=R(1.04,1.12)}
+  a=Math.min(1.62,Math.max(1.03,a));b=Math.min(1.62,Math.max(1.03,b));
+  a=+a.toFixed(3);b=+b.toFixed(3);if(Math.random()<.5)[a,b]=[b,a];
+  let d=Math.abs(a-b);if(d>.074&&d<.086){b=+(a+(b>a?.05:-.05)).toFixed(3)}
+  return {kind:'c',t:'AA',hus:'أبو '+n,wif:'أم '+n,cmp:pick(CCPL),no:'DV-'+Math.floor(R(1000,9999)),yrs:Math.floor(R(1,9)),v:[a,b]}}
+const cOK=c=>{const bad=c.v.some(v=>v<1.15);return !bad&&Math.abs(c.v[0]-c.v[1])<=0.08+1e-9};
+
+/* ---------- treatments ---------- */
+const RX={AA:[['heavy','أجهزة عالية الاستهلاك','ألعاب، ماوس لاسلكي، كاميرا','bolt'],['light','أجهزة خفيفة','ساعة حائط، ريموت كنترول','clock'],['recycle','صندوق إعادة التدوير','لا تُرمى مع النفايات العامة','recycle']],
+'9V':[['smoke','كاشف الدخان والأجهزة الحساسة','تحتاج جهداً كاملاً وموثوقاً','alarm'],['simple','دوائر بسيطة فقط','ممنوع في كاشف الدخان','chip'],['recycle','صندوق إعادة التدوير','لا تُرمى مع النفايات العامة','recycle']],
+'18650':[['use','تشغيل مباشر','كشاف، باور بانك، مروحة','bolt'],['charge','إعادة الشحن','تُشحن في الجهاز عبر USB ثم يعاد فحصها','plug'],['isolate','عزل وتسليم لإعادة التدوير','أقل من 2.5 V: قد تكون الخلية متضررة','warn']]};
+function rxKey(p){const k=verdict(p.v,p.t);
+  if(p.t==='AA')return {GOOD:'heavy',WEAK:'light',BAD:'recycle'}[k];
+  if(p.t==='9V')return {GOOD:'smoke',WEAK:'simple',BAD:'recycle'}[k];
+  return k==='GOOD'?'use':p.v<2.5?'isolate':'charge'}
+const OUT={heavy:'يرجع للعمل في لعبة أو ماوس لاسلكي',light:'ينقل إلى ساعة الحائط أو الريموت ليكمل حياته براحة',recycle:'حُوّل إلى جناح إعادة التدوير حتى لا تتسرب مكوناته للبيئة',smoke:'يرجع لحراسة البيت في كاشف الدخان',simple:'ينقل إلى دائرة بسيطة، وممنوع عليه كاشف الدخان',use:'يرجع للعمل مباشرة في الكشاف أو الباور بانك',charge:'دخل غرفة الشحن عبر USB وسيعاد فحصه بعدها',isolate:'عُزل بأمان وسُلّم لإعادة التدوير المتخصصة'};
+const IC={bolt:'<path d="M23 4 9 23h10l-3 13 15-20H21z" fill="#f5b06a" stroke="#10292c" stroke-width="2.5" stroke-linejoin="round"/>',
+clock:'<circle cx="20" cy="20" r="15" fill="#fff" stroke="#10292c" stroke-width="3"/><path d="M20 11v10l6 4" stroke="#10292c" stroke-width="3" fill="none" stroke-linecap="round"/>',
+recycle:'<path d="M20 5 27 17H13zM8 31l7-12 7 12zM32 31l-7-12h14" fill="#1d9a6c" stroke="#10292c" stroke-width="2.2" stroke-linejoin="round"/>',
+alarm:'<circle cx="20" cy="22" r="14" fill="#fff" stroke="#10292c" stroke-width="3"/><circle cx="20" cy="22" r="4" fill="#d64545"/><path d="M12 6c4 2 12 2 16 0" stroke="#9fb" stroke-width="3" fill="none"/>',
+chip:'<rect x="10" y="10" width="20" height="20" rx="3" fill="#127f82" stroke="#10292c" stroke-width="3"/><path d="M15 4v6M25 4v6M15 30v6M25 30v6M4 15h6M4 25h6M30 15h6M30 25h6" stroke="#10292c" stroke-width="3"/>',
+plug:'<path d="M13 4v9M27 4v9" stroke="#10292c" stroke-width="3.5" stroke-linecap="round"/><path d="M8 13h24v7a12 12 0 0 1-24 0z" fill="#f5b06a" stroke="#10292c" stroke-width="3"/><path d="M20 32v5" stroke="#10292c" stroke-width="3.5"/>',
+warn:'<path d="M20 4 37 34H3z" fill="#fbd36a" stroke="#10292c" stroke-width="3" stroke-linejoin="round"/><path d="M20 15v9" stroke="#10292c" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="29" r="2.2" fill="#10292c"/>'};
+
+/* ---------- battery character SVG ---------- */
+let uid=0;
+function batt(t,mood,g){const u='b'+(++uid),K='#10292c';let F,body;
+  if(t==='AA'){F={x:32,y:26,w:56,h:150,ey:100,my:124};
+    body=`<rect x="50" y="13" width="20" height="17" rx="5" fill="url(#${u}s)" stroke="${K}" stroke-width="4"/>
+    <rect x="32" y="26" width="56" height="150" rx="16" fill="url(#${u}k)"/>
+    <path d="M32 72V42a16 16 0 0 1 16-16h24a16 16 0 0 1 16 16v30z" fill="url(#${u}c)"/>
+    <rect x="32" y="26" width="56" height="150" rx="16" fill="none" stroke="${K}" stroke-width="4"/><path d="M32 72h56" stroke="${K}" stroke-width="4"/>
+    <rect x="40" y="80" width="6" height="44" rx="3" fill="#fff2"/>`}
+  else if(t==='9V'){F={x:22,y:48,w:76,h:128,ey:106,my:130};
+    body=`<circle cx="44" cy="40" r="9" fill="url(#${u}s)" stroke="${K}" stroke-width="4"/><path d="M68 33h16l4 7-4 7H68l-4-7z" fill="url(#${u}s)" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="22" y="48" width="76" height="128" rx="12" fill="url(#${u}k)"/><path d="M22 78V60a12 12 0 0 1 12-12h52a12 12 0 0 1 12 12v18z" fill="url(#${u}c)"/>
+    <rect x="22" y="48" width="76" height="128" rx="12" fill="none" stroke="${K}" stroke-width="4"/><path d="M22 78h76" stroke="${K}" stroke-width="4"/>
+    <text x="60" y="70" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="14" fill="${K}">9V</text>`}
+  else{F={x:34,y:20,w:52,h:160,ey:96,my:120};
+    body=`<rect x="34" y="20" width="52" height="160" rx="14" fill="url(#${u}l)" stroke="${K}" stroke-width="4"/>
+    <rect x="38" y="24" width="44" height="18" rx="9" fill="url(#${u}s)" stroke="${K}" stroke-width="3"/><path d="M34 150h52" stroke="#fff6" stroke-width="3"/>
+    <text x="60" y="166" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="11" fill="#fff">18650</text>`}
+  const cx=60,ey=F.ey,my=F.my;let eyes,mouth,extra='';
+  if(mood==='BAD'){eyes=[-13,13].map(d=>`<path d="M${cx+d-6} ${ey-6}l12 12M${cx+d+6} ${ey-6}l-12 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join('');
+    mouth=`<path d="M${cx-10} ${my+4}q10-10 20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    extra=`<g transform="translate(${F.x+F.w-6} ${F.y+8}) rotate(25)"><rect x="-14" y="-6" width="28" height="12" rx="4" fill="#f6d7b8" stroke="${K}" stroke-width="2.5"/><path d="M-3-6v12M3-6v12" stroke="${K}" stroke-width="1.5"/></g>`}
+  else if(mood==='WEAK'){eyes=[-13,13].map(d=>`<ellipse cx="${cx+d}" cy="${ey}" rx="8" ry="9" fill="#fff"/><circle cx="${cx+d}" cy="${ey+3}" r="4.5" fill="${K}"/><path d="M${cx+d-9} ${ey-1}h18" stroke="#fff" stroke-width="0"/><path d="M${cx+d-9} ${ey}a9 9 0 0 1 18 0z" fill="#3a3330" stroke="${K}" stroke-width="2"/>`).join('');
+    mouth=`<path d="M${cx-9} ${my}q4.5-4 9 0t9 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    extra=`<path d="M${F.x+F.w-10} ${ey-18}q6 9 0 13q-6-4 0-13z" fill="#8fd3ff" stroke="${K}" stroke-width="2"/>`}
+  else{eyes=[-13,13].map(d=>`<ellipse cx="${cx+d}" cy="${ey}" rx="8" ry="10" fill="#fff"/><circle cx="${cx+d+1}" cy="${ey+1}" r="5" fill="${K}"/><circle cx="${cx+d+3}" cy="${ey-2}" r="1.8" fill="#fff"/>`).join('');
+    mouth=mood==='GOOD'?`<path d="M${cx-11} ${my-3}h22q-2 12-11 12t-11-12z" fill="#6b1d1d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`:`<path d="M${cx-9} ${my-2}q9 9 18 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+  const cheeks=`<ellipse cx="${cx-21}" cy="${ey+15}" rx="5" ry="3" fill="#e9798a" opacity=".8"/><ellipse cx="${cx+21}" cy="${ey+15}" rx="5" ry="3" fill="#e9798a" opacity=".8"/>`;
+  let head='',lash='';const x=F.x,y=F.y,w=F.w,r=x+w;
+  if(g==='m'){head=`<path d="M${x-9} ${y+66}C${x-12} ${y-4} ${r+12} ${y-4} ${r+9} ${y+66}L${r-1} ${y+62}C${r-4} ${y+30} ${x+4} ${y+30} ${x+1} ${y+62}z" fill="url(#${u}h)" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M${cx} ${y+2}v${30}" stroke="#d9cfc4" stroke-width="2"/><ellipse cx="${cx}" cy="${y+18}" rx="${w/2+3}" ry="6" fill="none" stroke="#1a1414" stroke-width="4.5"/><ellipse cx="${cx}" cy="${y+25}" rx="${w/2+5}" ry="6" fill="none" stroke="#1a1414" stroke-width="4.5"/>`;
+    lash=`<path d="M${cx-21} ${ey-15}l14 2M${cx+21} ${ey-15}l-14 2" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M${cx-10} ${my-8}q5-4 10 0q5-4 10 0" stroke="#e8e0d4" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+  else if(g==='f'){head=`<path d="M${x-8} ${y+142}C${x-16} ${y+40} ${x-6} ${y-14} ${cx} ${y-14}S${r+16} ${y+40} ${r+8} ${y+142}L${r-3} ${y+140}C${r-1} ${y+70} ${r-2} ${y+46} ${cx} ${y+46}S${x+1} ${y+70} ${x+3} ${y+140}z" fill="url(#${u}f)" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="${r-2}" cy="${y+44}" r="5" fill="#ffd36e" stroke="${K}" stroke-width="2"/>`;
+    lash=[-13,13].map(d=>{const s=d<0?-1:1;return `<path d="M${cx+d+s*6} ${ey-8}l${s*5}-5M${cx+d+s*8} ${ey-3}l${s*6}-2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`}).join('')}
+  const arms=`<path d="M${x} ${my+14}q-16 6-16 26" stroke="${K}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${x} ${my+14}q-16 6-16 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${x-16}" cy="${my+42}" r="6" fill="#fff" stroke="${K}" stroke-width="3"/>
+  <path d="M${r} ${my+14}q16 6 16 26" stroke="${K}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${r} ${my+14}q16 6 16 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${r+16}" cy="${my+42}" r="6" fill="#fff" stroke="${K}" stroke-width="3"/>`;
+  const legs=`<rect x="${cx-20}" y="${y+F.h-4}" width="14" height="18" rx="5" fill="#1d1414" stroke="${K}" stroke-width="3"/><rect x="${cx+6}" y="${y+F.h-4}" width="14" height="18" rx="5" fill="#1d1414" stroke="${K}" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 120 205" role="img" aria-hidden="true"><defs>
+  <linearGradient id="${u}c" x1="0" x2="1"><stop offset="0" stop-color="#b8611f"/><stop offset=".35" stop-color="#fbbd7a"/><stop offset=".75" stop-color="#d9812f"/><stop offset="1" stop-color="#a5561a"/></linearGradient>
+  <linearGradient id="${u}k" x1="0" x2="1"><stop offset="0" stop-color="#211816"/><stop offset=".35" stop-color="#4a403b"/><stop offset="1" stop-color="#170f0d"/></linearGradient>
+  <linearGradient id="${u}s" x1="0" x2="1"><stop offset="0" stop-color="#cfd6d6"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#9aa6a6"/></linearGradient>
+  <linearGradient id="${u}l" x1="0" x2="1"><stop offset="0" stop-color="#1f4c86"/><stop offset=".4" stop-color="#4a86cf"/><stop offset="1" stop-color="#173a69"/></linearGradient>
+  <linearGradient id="${u}f" x1="0" x2="1"><stop offset="0" stop-color="#9c3a63"/><stop offset=".45" stop-color="#d8668f"/><stop offset="1" stop-color="#8a2f56"/></linearGradient>
+  <pattern id="${u}p" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><rect width="3" height="3" fill="#d64545"/></pattern>
+  <linearGradient id="${u}h" x1="0" x2="1"><stop offset="0" stop-color="#e9e3da"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#ddd4c8"/></linearGradient>
+  </defs>${legs}${arms}${body}${head}${extra}${eyes}${lash}${cheeks}${mouth}</svg>`}
+const heartSVG=ok=>`<svg class="heart" viewBox="0 0 40 36" aria-hidden="true"><path d="M20 34 4 18A9.5 9.5 0 0 1 20 6a9.5 9.5 0 0 1 16 12z" fill="${ok===false?'#9aa':'#e2557a'}" stroke="#10292c" stroke-width="3" stroke-linejoin="round"/>${ok===false?'<path d="M20 7l-4 9 6 4-4 10" stroke="#10292c" stroke-width="3" fill="none" stroke-linejoin="round"/>':''}</svg>`;
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,d=.12,type='sine',vol=.08,delay=0){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sfx={beep:()=>tone(1046,.09,'sine',.05),ok:()=>{tone(660,.12,'triangle');tone(880,.12,'triangle',.08,.1);tone(1320,.2,'triangle',.08,.2)},no:()=>{tone(220,.25,'sawtooth',.05);tone(180,.3,'sawtooth',.05,.15)},stamp:()=>tone(120,.18,'square',.06),bell:()=>{tone(784,.3,'sine',.07);tone(988,.4,'sine',.07,.18)}};
+
+/* ---------- ECG monitor ---------- */
+const E={buf:[],ph:0,bpm:0,amp:0,last:0,beepOn:false};
+function ecgY(p){if(p<.08)return .12*Math.sin(Math.PI*p/.08);if(p<.14)return 0;if(p<.16)return -.15;if(p<.19)return 1;if(p<.22)return -.35;if(p<.24)return 0;if(p<.40)return 0;if(p<.52)return .28*Math.sin(Math.PI*(p-.40)/.12);return 0}
+function setECG(st){E.bpm={off:0,go:96,GOOD:76,WEAK:52,BAD:34}[st]||0;E.amp={off:0,go:.8,GOOD:.95,WEAK:.5,BAD:.25}[st]||0}
+function loop(ts){const c=document.querySelector('canvas.ecg');if(c){const W=c.clientWidth,H=c.clientHeight,dp=Math.min(2,devicePixelRatio||1);
+  if(c.width!==Math.round(W*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp);E.buf=new Array(Math.ceil(W/2)).fill(0)}
+  const dt=Math.min(50,ts-(E.last||ts));E.last=ts;const n=Math.max(1,Math.round(dt/16*1.6));
+  for(let k=0;k<n;k++){const prev=E.ph;E.ph+=E.bpm?E.bpm/60/60/1.6:0;if(E.ph>=1){E.ph-=1}
+    if(E.bpm&&prev<.17&&E.ph>=.17&&E.beepOn)sfx.beep();
+    const irr=E.bpm&&E.bpm<40?Math.random()*.08:0;E.buf.push(E.bpm?ecgY(E.ph)*E.amp+irr+(Math.random()-.5)*.03:(Math.random()-.5)*.02);E.buf.shift()}
+  const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);
+  x.strokeStyle='#0f3a32';x.lineWidth=1;for(let gx=0;gx<W;gx+=20){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=0;gy<H;gy+=20){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}
+  x.strokeStyle='#3dffb0';x.lineWidth=2.2;x.shadowColor='#3dffb0';x.shadowBlur=8;x.beginPath();
+  E.buf.forEach((v,i)=>{const px=i*2,py=H*.62-v*H*.5;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.shadowBlur=0;
+  const lx=(E.buf.length-1)*2,ly=H*.62-E.buf[E.buf.length-1]*H*.5;x.fillStyle='#d9fff0';x.beginPath();x.arc(lx,ly,3,0,7);x.fill()}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ---------- rendering ---------- */
+function chips(){$('#chips').innerHTML=S.view==='home'?`<span class="chip">أفضل نتيجة <b>${best}</b></span>`:
+ `<span class="chip">النقاط <b>${S.score}</b></span><span class="chip">الحالة <b>${Math.min(S.i+1,S.cases.length)}/${S.cases.length}</b></span><span class="chip">تشخيص صحيح متتالي <b>${S.streak}</b></span>`}
+function route(){const c=S.cur;let st=[];
+ if(S.view==='home')st=[['الاستقبال'],['غرفة الفحص'],['الصيدلية'],['الخروج']].map(a=>[a[0],'']);
+ else if(S.view==='end')st=[['شهادة المناوبة','on']];
+ else{const L=c.kind==='p'?[['rec','الاستقبال'],['exam','غرفة الفحص والتشخيص'],['rx','الصيدلية وإعادة التدوير'],['out','تقرير الخروج']]:[['rec','الاستقبال'],['exam','عيادة الاستشارات الزوجية'],['out','قرار العيادة']];
+   const ix=L.findIndex(l=>l[0]===c.step);st=L.map((l,i)=>[l[1],i<ix?'done':i===ix?'on':''])}
+ $('#route').innerHTML=st.map((s,i)=>`${i?'<span class="sep" aria-hidden="true">‹</span>':''}<span class="${s[1]}"><i>${s[1]==='done'?'✓':i+1}</i>${s[0]}</span>`).join('');
+ const on=$('#route .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+let ENTER=false;
+function render(top){ENTER=!!top;chips();route();app.innerHTML=S.view==='home'?home():S.view==='end'?endV():ward();document.querySelectorAll('img[data-dv]').forEach(i=>i.src=DV);if(top)window.scrollTo({top:0,behavior:'smooth'})}
+function home(){return `<section class="hero"><div><h2>الليلة أنت <em>الطبيب المناوب</em> في مستشفى د. فولت</h2>
+ <p>تصلك بطاريات مريضة من البيوت. استقبلها، افحصها على جهاز المراقبة، شخّص حالتها، واصرف لها العلاج المناسب. وفي عيادة الاستشارات الزوجية تقرر: هل الزوج والزوجة متوافقان؟</p>
+ <div class="field"><label for="dn">اسمك يا دكتور (يظهر في شهادة المناوبة)</label><input id="dn" maxlength="24" placeholder="مثال: د. ريم" value="${esc(S.name)}"></div>
+ <div class="row"><button class="btn" data-act="start">ابدأ المناوبة (6 حالات)</button><button class="btn alt" data-act="couple">عيادة الاستشارات الزوجية</button></div></div>
+ <div class="doc"><div class="bubble">أهلاً دكتور! الطوارئ مزدحمة الليلة، ونحتاج خبرتك.</div><img data-dv alt="شخصية د. فولت"></div></section>
+ <div class="depts">${[['الاستقبال','ملف المريض: الاسم والنوع والشكوى ومدة الاستخدام'],['غرفة الفحص','جهاز المراقبة يقيس الجهد بمتوسط 8 قراءات خلال 3 ثوانٍ'],['الصيدلية','علاج لكل نوع: أجهزة خفيفة، شحن، أو إعادة تدوير'],['الاستشارات الزوجية','أبو وأم: هل فرق الجهد بينهما 0.08 V أو أقل؟']].map((d,i)=>`<div class="dept"><span class="n">${i+1}</span><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join('')}</div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scene(){const c=S.cur,room={rec:['r1','الاستقبال'],exam:c.kind==='p'?['r2','غرفة الفحص 2']:['r4','عيادة الاستشارات الزوجية'],rx:['r3','الصيدلية'],out:['r1','مكتب الخروج']}[c.step];
+ const reveal=c.kind==='p'?c.dx!=null:c.ans!=null;
+ let pts;if(c.kind==='p'){const m=reveal?verdict(c.v,c.t):'ok';pts=`<div class="pt">${batt(c.t,m,c.g)}</div>`}
+ else{const m=reveal?c.v.map(v=>verdict(v,'AA')):['ok','ok'];pts=`<div class="pt two">${batt('AA',m[0],'m')}</div>${heartSVG(reveal?cOK(c):null)}<div class="pt two">${batt('AA',m[1],'f')}</div>`}
+ const tags=c.kind==='p'?`<span>${esc(c.name)}</span><span>${T[c.t].lbl}</span>`:`<span>الزوج: ${c.hus}</span><span>الزوجة: ${c.wif}</span>`;
+ return `<div class="room ${room[0]}"><div class="sign">${room[1]}</div><div class="win"></div><div class="clock"></div>${c.step!=='rec'?'<div class="bed"></div>':''}<div class="pts">${pts}</div><div class="tag">${tags}</div></div>`}
+function ward(){return `<div class="ward${ENTER?' enter':''}">${scene()}<section class="panel" aria-live="polite">${panel()}</section></div>`}
+function monitor(){const c=S.cur,p=c.kind==='p',vals=p?[c.v]:c.v,done=c.measured,cur=c.meas||0;
+ const chs=p?[T[c.t].ch]:['AA-1 · الزوج','AA-2 · الزوجة'];
+ return `<div class="mon"><div class="hd"><span>INA219 · ESP32 · متوسط 8 قراءات</span><span>${done?'القياس مكتمل':c.measuring?'<b>● جارٍ القياس</b>':'بانتظار البطارية'}</span></div>
+ <div class="fig"><canvas class="ecg" aria-label="مخطط نبض البطارية"></canvas></div>
+ <div class="reads">${chs.map((ch,i)=>`<div class="rd"><span class="ch">${ch}</span><span class="v" id="v${i}">${done?fmt(vals[i],c.t):'-.---'}<small>V</small></span></div>`).join('')}
+ ${!p&&done?`<div class="rd"><span class="ch">فرق الجهد ΔV</span><span class="v">${Math.abs(c.v[0]-c.v[1]).toFixed(3)}<small>V</small></span></div>`:''}</div>
+ <div class="dots" aria-hidden="true">${Array.from({length:8},(_,i)=>`<i class="${done||i<cur?'on':''}"></i>`).join('')}<span id="tm">${done?'3.3 s':''}</span></div></div>`}
+function gauge(t,v){const c=T[t],lo=c.lo,hi=c.hi,pc=x=>((x-lo)/(hi-lo)*100);const vv=Math.min(hi,Math.max(lo,v));
+ return `<div class="gwrap"><div class="gauge"><i style="width:${pc(c.w)}%;background:var(--bad)"></i><i style="width:${pc(c.g)-pc(c.w)}%;background:var(--weak)"></i><i style="flex:1;background:var(--good)"></i></div>
+ <span class="mk" style="left:${pc(vv)}%"><b>${fmt(v,t)} V</b></span><span class="gl" style="left:${pc(c.w)}%">${c.w.toFixed(2)}</span><span class="gl" style="left:${pc(c.g)}%">${c.g.toFixed(2)}</span></div>`}
+function panel(){const c=S.cur;
+ if(c.step==='rec'){if(c.kind==='p')return `<h2>${c.g==='f'?'مريضة جديدة':'مريض جديد'} في الاستقبال</h2><p class="lead">راجع الملف الطبي ثم ابدأ الفحص.</p>
+  <div class="file"><header><span>الملف الطبي</span><span>${c.no}</span></header><dl><dt>الاسم</dt><dd>${esc(c.name)}</dd><dt>الجنس</dt><dd>${c.g==='m'?'ذكر':'أنثى'}</dd><dt>النوع</dt><dd>${T[c.t].lbl}</dd><dt>مدة الاستخدام</dt><dd>${c.mo} شهراً</dd></dl><p class="complaint"><b>الشكوى:</b> ${c.cmp}</p></div>
+  <div class="row"><button class="btn" data-act="go" data-to="exam">إلى غرفة الفحص</button></div>`;
+  return `<h2>زوجان في الاستقبال</h2><p class="lead">حالة توافق زوجي: زوج وزوجة من بطاريات AA يعملان معاً على التوالي في جهاز واحد.</p>
+  <div class="file"><header><span>ملف زوجي</span><span>${c.no}</span></header><dl><dt>الزوج</dt><dd>${c.hus} (AA)</dd><dt>الزوجة</dt><dd>${c.wif} (AA)</dd><dt>مدة الزواج</dt><dd>${c.yrs} ${c.yrs<3?'سنة':'سنوات'} في الجهاز</dd></dl><p class="complaint"><b>الشكوى:</b> ${c.cmp}</p></div>
+  <div class="row"><button class="btn" data-act="go" data-to="exam">أدخلهما عيادة الاستشارات</button></div>`}
+ if(c.step==='exam'){const p=c.kind==='p';let h=`<h2>${p?'غرفة الفحص':'عيادة الاستشارات الزوجية'}</h2>`+monitor();
+  if(!c.measured&&!c.measuring)h+=`<p class="hint">${p?'ضع البطارية في الحامل المخصص لنوعها ثم ابدأ القياس.':'ضع الزوج في الحامل AA-1 والزوجة في AA-2 ثم افحصهما معاً.'}</p><div class="row"><button class="btn" data-act="measure">ابدأ القياس</button></div>`;
+  else if(c.measuring)h+=`<p class="hint">الجهاز يجمع 8 قراءات ويحسب المتوسط…</p>`;
+  else if(p&&c.dx==null)h+=`<p class="q">ما تشخيصك يا دكتور؟</p><div class="choices">${['GOOD','WEAK','BAD'].map(k=>`<button class="ch-b ${k[0].toLowerCase()}" data-act="dx" data-k="${k}">${VN[k]}<small>${k}</small></button>`).join('')}</div><button class="btn ghost" data-act="guide">افتح دليل العتبات</button>`;
+  else if(!p&&c.ans==null)h+=`<p class="q">هل الزوجان متوافقان؟</p><div class="choices two"><button class="ch-b g" data-act="cp" data-k="1">متوافقان<small>يكملان معاً في نفس الجهاز</small></button><button class="ch-b b" data-act="cp" data-k="0">غير متوافقين<small>كل واحد في جهاز مختلف</small></button></div><button class="btn ghost" data-act="guide">افتح دليل التوافق</button>`;
+  else if(p){const tv=verdict(c.v,c.t),ok=c.dx===tv;h+=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?'تشخيص صحيح':'تشخيص غير دقيق'} ${ok?`<span class="pts-up">+${c.gain}</span>`:''}</h3>
+   <p>القراءة ${fmt(c.v,c.t)} V ${tv==='GOOD'?`أعلى من أو تساوي ${T[c.t].g.toFixed(2)} V`:tv==='WEAK'?`بين ${T[c.t].w.toFixed(2)} و ${T[c.t].g.toFixed(2)} V`:`أقل من ${T[c.t].w.toFixed(2)} V`}، إذن البطارية <span class="vt ${tv}">${VN[tv]}</span>${ok?'':` وليست ${VN[c.dx]}`}.</p>
+   ${c.t==='18650'&&c.v<2.5?'<p><b>تحذير:</b> الجهد أقل من 2.5 V، قد تكون الخلية متضررة.</p>':''}</div>${gauge(c.t,c.v)}
+   <div class="row"><button class="btn" data-act="go" data-to="rx">حوّله إلى الصيدلية</button></div>`}
+  else{const ok=cOK(c),right=(c.ans===1)===ok,d=Math.abs(c.v[0]-c.v[1]),bad=c.v.map(v=>v<1.15);
+   h+=`<div class="fb ${right?'ok':'no'}"><h3>${right?'قرار صحيح':'قرار غير صحيح'} ${right?`<span class="pts-up">+${c.gain}</span>`:''}</h3>
+   <p>الزوج <span class="vt ${verdict(c.v[0],'AA')}">${VN[verdict(c.v[0],'AA')]}</span> والزوجة <span class="vt ${verdict(c.v[1],'AA')}">${VN[verdict(c.v[1],'AA')]}</span>، وفرق الجهد ${d.toFixed(3)} V.</p>
+   <p>${bad.some(Boolean)?`${bad[0]&&bad[1]?'الاثنان تالفان':bad[0]?'الزوج تالف':'الزوجة تالفة'} (أقل من 1.15 V)، فلا توافق مهما كان الفرق صغيراً.`:ok?'الفرق 0.08 V أو أقل ولا أحد منهما تالف، إذن متوافقان.':'الفرق أكبر من 0.08 V، فأحدهما يشيل الحمل والثاني يستنزفه.'}</p>
+   <p>الطاقة المهدورة تقريباً: <b>${Math.round(d*6250)} mAh</b> ${ok?'(ضمن الحد المقبول 500 mAh)':''}</p></div>
+   <div class="row"><button class="btn" data-act="go" data-to="out">اكتب قرار العيادة</button></div>`}
+  return h}
+ if(c.step==='rx'){const key=rxKey(c),tv=verdict(c.v,c.t);return `<h2>الصيدلية وجناح إعادة التدوير</h2><p class="lead">${esc(c.name)} حالته <span class="vt ${tv}">${VN[tv]}</span> بجهد ${fmt(c.v,c.t)} V. اصرف له العلاج المناسب لنوعه (${T[c.t].lbl}).</p>
+  <div class="rx">${RX[c.t].map(o=>`<button class="ch-b ${c.rx!=null&&o[0]===key?'right':''} ${c.rx===o[0]?'pick':''}" data-act="rx" data-k="${o[0]}" ${c.rx!=null?'disabled':''}><svg viewBox="0 0 40 40" aria-hidden="true">${IC[o[3]]}</svg><span>${o[1]}<small>${o[2]}</small></span></button>`).join('')}</div>
+  ${c.rx!=null?`<div class="fb ${c.rx===key?'ok':'no'}"><h3>${c.rx===key?'وصفة صحيحة':'الوصفة الصحيحة مختلفة'} ${c.rx===key?'<span class="pts-up">+50</span>':''}</h3><p>${RX[c.t].find(o=>o[0]===key)[1]}: ${OUT[key]}.</p></div><div class="row"><button class="btn" data-act="go" data-to="out">اكتب تقرير الخروج</button></div>`:''}`}
+ if(c.step==='out'){const last=S.i>=S.cases.length-1,nx=`<div class="row"><button class="btn" data-act="next">${last?'أنهِ المناوبة واستلم الشهادة':'استقبل الحالة التالية'}</button></div>`;
+  if(c.kind==='p'){const key=rxKey(c),tv=verdict(c.v,c.t),st=key==='recycle'||key==='isolate'?['BAD','إعادة تدوير']:key==='charge'?['WEAK','غرفة الشحن']:['GOOD','خرج سليماً'];
+   return `<h2>تقرير الخروج</h2><div class="slip"><span class="stamp ${st[0]}">${st[1]}</span><h3>${esc(c.name)} · ${c.no}</h3><p>النوع: ${T[c.t].lbl}</p><p>القراءة: ${fmt(c.v,c.t)} V · التشخيص: <span class="vt ${tv}">${VN[tv]}</span></p><p>القرار: ${OUT[key]}.</p><p>الطبيب المعالج: ${esc(S.name||'الطبيب المناوب')}</p></div>
+   <p class="hint">نقاط هذه الحالة: <b class="pts-up">${c.earned}</b></p>${nx}`}
+  const ok=cOK(c);return `<h2>${ok?'عقد توافق':'قرار انفصال ودّي'}</h2><div class="slip"><span class="stamp ${ok?'ok':'no'}">${ok?'متوافقان':'غير متوافقين'}</span><h3>${c.hus} و${c.wif}</h3>
+   <p>${ok?'يكملان حياتهما معاً في نفس الجهاز، لأن جهديهما متقاربان ويتقاسمان الحمل بعدل.':'ينفصلان بالمعروف: كل واحد يُقرن ببطارية قريبة من جهده.'}</p>
+   ${c.v.map((v,i)=>{const k=verdict(v,'AA');return `<p>${i?c.wif:c.hus}: ${v.toFixed(3)} V <span class="vt ${k}">${VN[k]}</span> · ${k==='BAD'?'إلى صندوق إعادة التدوير':k==='WEAK'?'يناسبه ساعة حائط أو ريموت':'يناسبه جهاز عالي الاستهلاك'}</p>`}).join('')}
+   <p>المستشار الزوجي: ${esc(S.name||'الطبيب المناوب')}</p></div><p class="hint">نقاط هذه الحالة: <b class="pts-up">${c.earned}</b></p>${nx}`}}
+function rank(a){return a>=.9?'استشاري بطاريات':a>=.7?'أخصائي أول':a>=.5?'طبيب مقيم':'طبيب متدرب'}
+function endV(){const acc=S.tot?S.ok/S.tot:0;return `<div class="cert"><img data-dv alt=""><p class="cairo">يمنح مستشفى د. فولت للبطاريات شهادة المناوبة الليلية إلى</p><h2>${esc(S.name||'الطبيب المناوب')}</h2>
+ <p>الدرجة المهنية المستحقة</p><div class="rank">${rank(acc)}</div>
+ <div class="stats"><div><b>${S.score}</b>النقاط</div><div><b>${Math.round(acc*100)}%</b>دقة القرارات</div><div><b>${best}</b>أفضل نتيجة</div></div>
+ <ul class="log">${S.log.map(l=>`<li><span>${esc(l[0])}</span><span>${l[1]?'صحيح':'يحتاج مراجعة'} · ${l[2]} نقطة</span></li>`).join('')}</ul>
+ <div class="row" style="justify-content:center"><button class="btn" data-act="start">مناوبة جديدة</button><button class="btn ghost" data-act="home">الصفحة الرئيسية</button></div>
+ <p class="hint" style="margin-top:14px">مبني على نظام فرز ومطابقة البطاريات الذكي · Team 4 · IE 202</p></div>`}
+
+/* ---------- actions ---------- */
+let mt=null;
+function startShift(onlyCouples){const nm=$('#dn');if(nm)S.name=nm.value.trim();
+ const k=onlyCouples?['c','c','c','c']:['p'].concat(['p','p','c','c','p'].sort(()=>Math.random()-.5));
+ CP=[];Object.assign(S,{view:'case',score:0,i:0,ok:0,tot:0,streak:0,log:[],cases:k.map(x=>x==='p'?genP():genC())});
+ load();sfx.bell()}
+function load(){S.cur=S.cases[S.i];S.cur.step='rec';S.cur.earned=0;setECG('off');E.beepOn=false;render(1)}
+function award(ok,base,label){const c=S.cur;S.tot++;if(ok){S.ok++;S.streak++;const g=base+(S.streak>1?10*(S.streak-1):0);S.score+=g;c.earned+=g;c.gain=g;sfx.ok()}else{S.streak=0;c.gain=0;sfx.no();setTimeout(()=>{const f=$('.fb');if(f)f.classList.add('shake')},30)}
+ if(label)S.log.push([label,ok,c.earned])}
+function measure(){const c=S.cur;c.measuring=true;c.meas=0;setECG('go');E.beepOn=true;render();
+ const vals=c.kind==='p'?[c.v]:c.v,t0=performance.now();clearInterval(mt);
+ mt=setInterval(()=>{const el=performance.now()-t0,k=Math.min(8,Math.floor(el/410)+1);c.meas=k;
+  document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i<k));const tm=$('#tm');if(tm)tm.textContent=(el/1000).toFixed(1)+' s';
+  vals.forEach((v,i)=>{const n=$('#v'+i);if(n)n.firstChild.nodeValue=fmt(v+(Math.random()-.5)*(T[c.t].hi-T[c.t].lo)*.25*(1-el/3300),c.t)});
+  if(el>=3300){clearInterval(mt);c.measuring=false;c.measured=true;
+   const worst=c.kind==='p'?verdict(c.v,c.t):(c.v.some(v=>v<1.15)?'BAD':c.v.some(v=>v<1.4)?'WEAK':'GOOD');setECG(worst);tone(1318,.25,'sine',.07);render()}},90)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,c=S.cur;
+ if(a==='guide'){$('#guide').classList.add('on');$('#guide .x').focus();return}
+ if(a==='close'){$('#guide').classList.remove('on');return}
+ if(a==='snd'){S.snd=!S.snd;b.textContent='الصوت: '+(S.snd?'يعمل':'مغلق');b.setAttribute('aria-pressed',S.snd);if(S.snd)tone(880,.1);return}
+ if(a==='start')return startShift(false);
+ if(a==='couple')return startShift(true);
+ if(a==='home'){S.view='home';render(1);return}
+ if(a==='go'){c.step=b.dataset.to;if(c.step==='out'){sfx.stamp();E.beepOn=false}render(1);return}
+ if(a==='measure')return measure();
+ if(a==='dx'){c.dx=b.dataset.k;award(c.dx===verdict(c.v,c.t),100);render();return}
+ if(a==='cp'){c.ans=+b.dataset.k;award((c.ans===1)===cOK(c),150,`${c.hus} و${c.wif}`);render();return}
+ if(a==='rx'){c.rx=b.dataset.k;const ok=c.rx===rxKey(c);if(ok){S.score+=50;c.earned+=50;sfx.ok()}else sfx.no();S.log.push([c.name,ok&&c.dx===verdict(c.v,c.t),c.earned]);render();return}
+ if(a==='next'){if(S.i<S.cases.length-1){S.i++;load()}else{S.view='end';setECG('off');if(S.score>best){best=S.score;try{localStorage.setItem('drvolt-best',best)}catch(e){}}sfx.bell();render(1)}}});
+$('#guide').addEventListener('click',e=>{if(e.target.id==='guide')e.currentTarget.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#guide').classList.remove('on')});
+render();
+}
+</script>
+</body>
+</html>
